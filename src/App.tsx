@@ -10,7 +10,7 @@ import { Clock, Transport } from './ui/Transport';
 import { IconButton } from './ui/controls';
 import { BottomPanelIcon, FocusIcon, LeftPanelIcon, LogoMark, RightPanelIcon } from './ui/icons';
 
-const REPO_URL = 'https://github.com/'; // replaced with the project repository on deployment
+const REPO_URL = 'https://github.com/Sattwik-Singh/orbital';
 
 export default function App() {
   const panels = useStore((s) => s.panels);
@@ -77,9 +77,7 @@ export default function App() {
           <IconButton onClick={() => togglePanel('bottom')} label="Diagnostics" active={panels.bottom}><BottomPanelIcon /></IconButton>
           <IconButton onClick={() => togglePanel('right')} label="Inspector panel" active={panels.right}><RightPanelIcon /></IconButton>
           <IconButton onClick={() => setFocusMode(!focus)} label="Focus on the simulation (F)" active={focus}><FocusIcon /></IconButton>
-          {REPO_URL !== 'https://github.com/' && (
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="ml-2 text-[12.5px] text-slate hover:text-bone">Source</a>
-          )}
+          <a href={REPO_URL} target="_blank" rel="noreferrer" className="ml-2 hidden text-[12.5px] text-slate hover:text-bone sm:inline">Source</a>
         </div>
       </header>
 
