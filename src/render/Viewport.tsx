@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Scene } from './Scene';
-import { labelElements } from './labels';
+import { MAX_RING_LABELS, labelElements, ringLabelElements } from './labels';
 import { rt } from '../state/sim';
 import { useStore } from '../state/store';
 
@@ -22,7 +22,12 @@ export function Viewport() {
         <color attach="background" args={['#05070b']} />
         <Scene />
       </Canvas>
+      {/* soft vignette: draws the eye to the system and seats the overlaid panels */}
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 85% 85% at 50% 48%, transparent 55%, rgba(2,3,6,0.55) 100%)' }} />
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {Array.from({ length: MAX_RING_LABELS }, (_, k) => (
+          <div key={`ring${k}`} ref={(el) => { ringLabelElements[k] = el; }} className="ring-label num narrow" style={{ display: 'none' }} />
+        ))}
         {meta.map((m) => (
           <div
             key={m.id}

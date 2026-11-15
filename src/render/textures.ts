@@ -5,14 +5,17 @@ let glow: THREE.Texture | null = null;
 /** Soft radial falloff used for star glows (generated once, on a canvas). */
 export function glowTexture(): THREE.Texture {
   if (glow) return glow;
-  const size = 128;
+  const size = 256;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d')!;
   const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  // tight bright corona, then a long faint halo
   grad.addColorStop(0, 'rgba(255,255,255,1)');
-  grad.addColorStop(0.18, 'rgba(255,255,255,0.55)');
-  grad.addColorStop(0.45, 'rgba(255,255,255,0.12)');
+  grad.addColorStop(0.10, 'rgba(255,255,255,0.80)');
+  grad.addColorStop(0.16, 'rgba(255,255,255,0.34)');
+  grad.addColorStop(0.30, 'rgba(255,255,255,0.11)');
+  grad.addColorStop(0.60, 'rgba(255,255,255,0.025)');
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);

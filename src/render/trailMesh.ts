@@ -17,6 +17,7 @@ const VERT = /* glsl */ `
   attribute vec3 next;
   attribute float side;
   attribute vec3 color;
+  attribute float taper;
   uniform vec2 resolution;
   uniform float width;
   varying vec3 vColor;
@@ -35,7 +36,7 @@ const VERT = /* glsl */ `
     float ld = length(dir);
     dir = ld > 1e-4 ? dir / ld : vec2(1.0, 0.0);
     vec2 normal = vec2(-dir.y, dir.x);
-    c.xy += normal * side * (width * 0.5) / half_res * c.w;
+    c.xy += normal * side * (width * 0.5 * mix(0.45, 1.0, taper)) / half_res * c.w;
     gl_Position = c;
     vColor = color;
     vSide = side;
@@ -48,6 +49,7 @@ const FRAG = /* glsl */ `
     // soft edges: full brightness in the core, fading over the outer part
     float a = smoothstep(1.0, 0.35, abs(vSide));
     gl_FragColor = vec4(vColor * a, 1.0);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -72,6 +74,8 @@ export class TrailMesh {
   private readonly colors: Float32Array;
   private readonly attrs: THREE.BufferAttribute[];
   private readonly colorAttr: THREE.BufferAttribute;
+  private readonly tapers: Float32Array;
+  private readonly taperAttr: THREE.BufferAttribute;
 
   /** @param capacity maximum number of points in the trail */
   constructor(capacity: number, material: THREE.ShaderMaterial) {
@@ -84,6 +88,8 @@ export class TrailMesh {
     this.attrs = [prev, pos, next];
     this.colors = new Float32Array(verts * 3);
     this.colorAttr = new THREE.BufferAttribute(this.colors, 3);
+    this.tapers = new Float32Array(verts);
+    this.taperAttr = new THREE.BufferAttribute(this.tapers, 1);
     const side = new Float32Array(verts);
     for (let k = 0; k < capacity; k++) { side[2 * k] = 1; side[2 * k + 1] = -1; }
     const index = new Uint32Array(Math.max(0, capacity - 1) * 6);
@@ -95,16 +101,18 @@ export class TrailMesh {
     g.setAttribute('position', pos);
     g.setAttribute('next', next);
     g.setAttribute('color', this.colorAttr);
+    g.setAttribute('taper', this.taperAttr);
     g.setAttribute('side', new THREE.BufferAttribute(side, 1));
     g.setIndex(new THREE.BufferAttribute(index, 1));
     g.setDrawRange(0, 0);
-    for (const a of [...this.attrs, this.colorAttr]) a.setUsage(THREE.DynamicDrawUsage);
+    for (const a of [...this.attrs, this.colorAttr, this.taperAttr]) a.setUsage(THREE.DynamicDrawUsage);
     this.mesh = new THREE.Mesh(g, material);
     this.mesh.frustumCulled = false;
   }
 
-  /** Write point j (0-based) with its colour. */
-  set(j: number, x: number, y: number, z: number, r: number, g: number, b: number): void {
+  /** Write point j (0-based) with its colour and width factor (0 = oldest, 1 = newest). */
+  set(j: number, x: number, y: number, z: number, r: number, g: number, b: number, taper: number): void {
+    this.tapers[2 * j] = taper; this.tapers[2 * j + 1] = taper;
     const p = this.points, o = (j + 1) * 6;
     p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = x; p[o + 4] = y; p[o + 5] = z;
     const c = this.colors, q = j * 6;
@@ -120,6 +128,7 @@ export class TrailMesh {
     }
     for (const a of this.attrs) a.needsUpdate = true;
     this.colorAttr.needsUpdate = true;
+    this.taperAttr.needsUpdate = true;
     this.mesh.geometry.setDrawRange(0, Math.max(0, count - 1) * 6);
   }
 
