@@ -30,7 +30,7 @@ function ticks(lo: number, hi: number, log: boolean): { v: number; label: string
 
 export function plot(spec: PlotSpec): string {
   const W = spec.width ?? 760, H = spec.height ?? 440;
-  const m = { l: 74, r: 24, t: 62, b: 56 };
+  const m = { l: 74, r: 24, t: 86, b: 56 };
   const tx = (v: number) => (spec.xLog ? Math.log10(v) : v);
   const ty = (v: number) => (spec.yLog ? Math.log10(v) : v);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -80,12 +80,12 @@ export function plot(spec: PlotSpec): string {
     o += `<text x="${sx(a.x) + 8}" y="${sy(a.y) - 8}" ${font} font-size="12" font-weight="600" fill="${a.color}">${a.text}</text>`;
   }
   // legend
-  let lx = W - m.r, ly = 28;
-  for (const s of [...spec.series].reverse()) {
-    const w = s.label.length * 6.6 + 30;
-    lx -= w;
+  let lx = m.l, ly = 70;
+  for (const s of spec.series) {
+    const w = s.label.length * 6.4 + 42;
     o += `<line x1="${lx}" x2="${lx + 18}" y1="${ly - 4}" y2="${ly - 4}" stroke="${s.color}" stroke-width="2.5"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`;
     o += `<text x="${lx + 24}" y="${ly}" ${font} font-size="12" fill="${FG}">${s.label}</text>`;
+    lx += w;
   }
   return o + '</svg>\n';
 }

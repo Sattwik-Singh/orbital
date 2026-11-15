@@ -27,10 +27,10 @@ export const escapeVelocity: ExperimentDef = {
     return {
       bodies: [
         { name: 'Primary', mass: 1, pos: [0, 0, 0], vel: [0, 0, 0], color: C.star, kind: 'star', radius: 0.22, physRadius: 0.05 },
-        mk(`Yours · ${k.toFixed(3)}`, k, C.white, 0.085),
-        mk('0.80 · ellipse', 0.8, C.teal, 0.055),
-        mk('1.00 · parabola', 1.0, C.amber, 0.055),
-        mk('1.20 · hyperbola', 1.2, C.coral, 0.055),
+        mk(`Yours ${k.toFixed(3)}`, k, C.white, 0.085),
+        mk('Ellipse 0.80', 0.8, C.teal, 0.055),
+        mk('Parabola 1.00', 1.0, C.amber, 0.055),
+        mk('Hyperbola 1.20', 1.2, C.coral, 0.055),
       ],
       G: 1, softening: 0, dt: 0.002, timeScale: 3.5, integrator: 'verlet', collisions: false,
       trail: { interval: 0.04, length: 1500 },

@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "uplot/dist/uPlot.min.css";
+
+@theme {
+  --color-void: #05070b;
+  --color-ink: #0a0e14;
+  --color-raised: #111823;
+  --color-hover: #172030;
+  --color-line: #1c2531;
+  --color-line-strong: #2a3545;
+  --color-bone: #e9e6df;
+  --color-slate: #939bab;
+  --color-dim: #626b7b;
+  --color-brass: #e8b45a;
+  --color-sky: #7fb2e5;
+  --color-coral: #ef8a6b;
+  --color-teal: #6fd0c0;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-void);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Archivo's width axis is the type system: wide for names, narrow for dense numerals. */
+.wide { font-stretch: 122%; letter-spacing: 0.01em; }
+.narrow { font-stretch: 86%; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+:focus-visible { outline: 1.5px solid var(--color-brass); outline-offset: 2px; border-radius: 3px; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.4; }
+
+/* Range inputs */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; margin: 0; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--color-line-strong); border-radius: 2px; }
+input[type="range"]::-moz-range-track { height: 2px; background: var(--color-line-strong); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%;
+  background: var(--color-bone); border: 2px solid var(--color-ink); box-shadow: 0 0 0 1px var(--color-bone);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--color-bone);
+  border: 2px solid var(--color-ink); box-shadow: 0 0 0 1px var(--color-bone);
+}
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Thin scrollbars inside panels */
+.scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+.scroll::-webkit-scrollbar { width: 6px; }
+.scroll::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 3px; }
+
+/* uPlot */
+.uplot { font-family: var(--font-sans); }
+.u-select { background: rgba(232, 180, 90, 0.08); }
+.u-cursor-x, .u-cursor-y { border-color: var(--color-line-strong) !important; }
+
+.label-chip {
+  position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; cursor: pointer;
+  font-size: 11px; color: var(--color-slate); padding: 1px 0 1px 10px; will-change: transform;
+  text-shadow: 0 0 6px var(--color-void), 0 0 2px var(--color-void);
+  user-select: none;
+}
+.label-chip[data-selected="true"] { color: var(--color-bone); }
+
+@keyframes sheet-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sheet-in { animation: sheet-in 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sheet-in { animation: none; } }

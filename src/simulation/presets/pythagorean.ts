@@ -7,7 +7,7 @@ export const pythagorean: ExperimentDef = {
   title: 'Three-Body Chaos',
   tagline: 'Burrau’s Pythagorean problem',
   description:
-    'Masses 3, 4 and 5 start at rest on the corners of a 3-4-5 triangle. They fall into a series of violent close encounters with no repeating pattern. The Divergence chart shows a twin system displaced by 10⁻⁶ separating exponentially: the hallmark of chaos. This experiment is also deliberately hard on the integrator — set softening to zero and watch the energy error jump at each close pass.',
+    'Masses 3, 4 and 5 start at rest on the corners of a 3-4-5 triangle. They fall into a series of violent close encounters with no repeating pattern. The Divergence chart shows a twin system displaced by 10⁻⁶ separating exponentially: the hallmark of chaos. This experiment is also deliberately hard on the integrator — set softening to zero and watch the energy error jump at each close pass. The system eventually flings its members apart; press R to replay.',
   notes: [
     'Configuration: Burrau (1913); studied numerically by Szebehely & Peters (1967).',
     'A fixed timestep cannot resolve arbitrarily close encounters. By default the force is Plummer-softened (ε = 0.05), which changes the physics at short range — this is a softened system, not the exact Pythagorean problem, and it will not reproduce the published final escape.',

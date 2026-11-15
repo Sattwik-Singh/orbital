@@ -48,7 +48,7 @@ export const slingshot: ExperimentDef = {
   title: 'Gravitational Slingshot',
   tagline: 'Stealing orbital energy from a moving planet',
   description:
-    'A spacecraft swings past a planet. In the planet’s frame nothing is gained: it arrives and leaves at the same speed, merely turned — set the reference frame to Planet to see the symmetric hyperbola. But the planet is moving, so in the Sun’s frame that turn changes the spacecraft’s speed. The Probe chart shows the craft’s orbital energy about the Sun: constant before, constant after, with a step at the encounter. Pass ahead of the planet instead and the step goes down.',
+    'A spacecraft swings past a planet. In the planet’s frame nothing is gained: it arrives and leaves at the same speed, merely turned. Set the reference frame to Planet to see the symmetric hyperbola. But the planet is moving, so in the Sun’s frame that turn changes the spacecraft’s speed. The Probe chart shows the craft’s orbital energy about the Sun: constant before, constant after, with a step at the encounter. Pass ahead of the planet instead and the step goes down.',
   notes: [
     'Dimensionless units: G = 1, Sun mass 1, planet mass 10⁻³ on a circular orbit of radius 1, spacecraft mass 10⁻¹².',
     'Initial conditions are produced by integrating backwards from periapsis of a hyperbola with excess speed v∞ = 0.4 — using the same engine, relying on Verlet’s time-reversibility.',
@@ -61,7 +61,7 @@ export const slingshot: ExperimentDef = {
     },
     {
       key: 'rp', label: 'Closest approach', type: 'range', min: 0.002, max: 0.03, step: 0.001, default: 0.004,
-      hint: 'Closer pass → larger deflection',
+      hint: 'A closer pass bends the path more',
     },
   ],
   build: ({ rp, side }) => {
