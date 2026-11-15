@@ -6,7 +6,7 @@ ORBITAL is a browser-based N-body simulator with a real Newtonian physics engine
 
 ![Figure-eight three-body choreography with live conservation diagnostics](docs/screenshots/figure-eight.png)
 
-> Live demo: _add your Vercel URL here after deployment_
+**Live demo: https://orbital-zeta-five.vercel.app**
 
 ## What makes it different
 
