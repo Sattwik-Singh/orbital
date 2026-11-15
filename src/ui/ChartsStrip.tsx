@@ -35,6 +35,10 @@ function Panel({ title, legend, aside, children }: { title: string; legend?: Cha
   );
 }
 
+function Empty() {
+  return <p className="grid h-full place-items-center pb-4 text-[12px] text-dim">Press play to start recording.</p>;
+}
+
 type Third = 'probe' | 'divergence' | 'energies';
 
 export function ChartsStrip() {
@@ -65,7 +69,8 @@ export function ChartsStrip() {
       dE: n ? r.dE[n - 1] : 0, maxDE: r.maxAbsDE, fallback: r.usesFallbackScale,
       E: r.latest.energy,
       merges: rt.events.filter((e) => e.kind === 'merge').map((e) => e.t),
-      edits: rt.events.filter((e) => e.kind === 'edit').map((e) => e.t),
+      edits: rt.events.filter((e) => e.kind !== 'merge').map((e) => e.t),
+      empty: n < 2,
       probes: r.probes.map((p) => ({ label: p.label, log: !!p.log })),
       sep: n ? r.sep[n - 1] : NaN,
     };
@@ -93,14 +98,14 @@ export function ChartsStrip() {
         legend={[{ label: `δE = (E − E₀) / ${live.fallback ? '(T₀ + |U₀|)' : '|E₀|'}, ${integrator === 'verlet' ? 'Velocity Verlet' : 'RK4'}`, color: integColor }]}
         aside={<span className="num narrow flex gap-3"><span>now {sci(live.dE, 2)}</span><span>peak {sci(live.maxDE, 2)}</span></span>}
       >
-        <Chart className="h-full w-full" data={live.energy} series={[{ label: 'δE', color: integColor }]} markers={[...live.merges, ...live.edits]} />
+        {live.empty ? <Empty /> : <Chart className="h-full w-full" data={live.energy} series={[{ label: 'δE', color: integColor }]} markers={[...live.merges, ...live.edits]} />}
       </Panel>
       <div className="hidden min-w-0 flex-1 md:flex">
         <Panel
           title="Momentum error"
           legend={[{ label: 'Linear |δP|', color: TEAL }, { label: 'Angular |δL|', color: VIOLET }]}
         >
-          <Chart className="h-full w-full" yLog data={live.momentum} series={[{ label: '|δP|', color: TEAL }, { label: '|δL|', color: VIOLET }]} markers={live.merges} />
+          {live.empty ? <Empty /> : <Chart className="h-full w-full" yLog data={live.momentum} series={[{ label: '|δP|', color: TEAL }, { label: '|δL|', color: VIOLET }]} markers={live.merges} />}
         </Panel>
       </div>
       <div className="hidden min-w-0 flex-1 xl:flex">
@@ -118,7 +123,7 @@ export function ChartsStrip() {
             </span>
           }
         >
-          {extraOk && <Chart key={active + extraSeries.length} className="h-full w-full" yLog={extraLog} data={live.extra} series={extraSeries} markers={live.merges} />}
+          {live.empty ? <Empty /> : extraOk && <Chart key={active + extraSeries.length} className="h-full w-full" yLog={extraLog} data={live.extra} series={extraSeries} markers={live.merges} />}
         </Panel>
       </div>
       <span className="sr-only">Total energy {num(live.E)}</span>

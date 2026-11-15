@@ -7,6 +7,7 @@ import { rt } from '../state/sim';
 import { useStore } from '../state/store';
 import { dotTexture, glowTexture } from './textures';
 import { labelElements } from './labels';
+import { TrailMesh, createTrailMaterial } from './trailMesh';
 
 const tmp = new THREE.Vector3();
 const col = new THREE.Color();
@@ -26,13 +27,14 @@ export function Scene() {
   const pickRefs = useRef(new Map<number, THREE.Mesh>());
   const glowRefs = useRef(new Map<number, THREE.Sprite>());
   const trailGroup = useRef<THREE.Group>(null);
-  const trailLines = useRef(new Map<number, THREE.Line>());
+  const trailLines = useRef(new Map<number, TrailMesh>());
+  const trailMaterial = useMemo(() => createTrailMaterial(), []);
   const ring = useRef<THREE.Mesh>(null);
   const light = useRef<THREE.PointLight>(null);
   const markers = useRef<THREE.Points>(null);
   const ghosts = useRef<THREE.Points>(null);
   const bary = useRef<THREE.Group>(null);
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
 
   // Point clouds for always-visible markers and the shadow twin.
   const pointGeoms = useMemo(() => {
@@ -147,33 +149,25 @@ export function Scene() {
       bary.current.visible = show.grid;
     }
 
-    // Trails
+    // Trails (screen-space ribbons, constant width in CSS pixels)
     const group = trailGroup.current;
     if (group) {
       group.visible = show.trails;
+      gl.getDrawingBufferSize(trailMaterial.uniforms.resolution.value);
+      trailMaterial.uniforms.width.value = 1.7 * gl.getPixelRatio() + 1;
       const tr = rt.trails;
       const cap = tr.capacity;
       const seen = new Set<number>();
       for (let i = 0; i < n && show.trails; i++) {
         const m = rt.meta[i];
         seen.add(m.id);
-        let line = trailLines.current.get(m.id);
-        if (!line || line.userData.cap !== cap) {
-          if (line) { group.remove(line); line.geometry.dispose(); (line.material as THREE.Material).dispose(); }
-          const geom = new THREE.BufferGeometry();
-          geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array((cap + 1) * 3), 3));
-          geom.setAttribute('color', new THREE.BufferAttribute(new Float32Array((cap + 1) * 3), 3));
-          line = new THREE.Line(geom, new THREE.LineBasicMaterial({
-            vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
-          }));
-          line.frustumCulled = false;
-          line.userData.cap = cap;
-          group.add(line);
-          trailLines.current.set(m.id, line);
+        let trail = trailLines.current.get(m.id);
+        if (!trail || trail.capacity !== cap + 1) {
+          if (trail) { group.remove(trail.mesh); trail.dispose(); }
+          trail = new TrailMesh(cap + 1, trailMaterial);
+          group.add(trail.mesh);
+          trailLines.current.set(m.id, trail);
         }
-        const pa = line.geometry.getAttribute('position') as THREE.BufferAttribute;
-        const ca = line.geometry.getAttribute('color') as THREE.BufferAttribute;
-        const p = pa.array as Float32Array, c = ca.array as Float32Array;
         col.set(m.color);
         const count = tr.n === n ? tr.count : 0;
         const d = tr.data;
@@ -185,20 +179,17 @@ export function Scene() {
             const f = (frameIdx * cap + slot) * 3;
             fx = d[f]; fy = d[f + 1]; fz = d[f + 2];
           }
-          p[3 * k] = d[o] - fx; p[3 * k + 1] = d[o + 1] - fy; p[3 * k + 2] = d[o + 2] - fz;
           const a = (k + 1) / (count + 1);
-          const w = 0.04 + 0.86 * a * a;
-          c[3 * k] = col.r * w; c[3 * k + 1] = col.g * w; c[3 * k + 2] = col.b * w;
+          const w = 0.03 + 0.8 * a * a;
+          trail.set(k, d[o] - fx, d[o + 1] - fy, d[o + 2] - fz, col.r * w, col.g * w, col.b * w);
         }
         // join the trail to the body's current position
-        p[3 * count] = s.pos[3 * i] - ox; p[3 * count + 1] = s.pos[3 * i + 1] - oy; p[3 * count + 2] = s.pos[3 * i + 2] - oz;
-        c[3 * count] = col.r * 0.9; c[3 * count + 1] = col.g * 0.9; c[3 * count + 2] = col.b * 0.9;
-        pa.needsUpdate = true; ca.needsUpdate = true;
-        line.geometry.setDrawRange(0, count + 1);
+        trail.set(count, s.pos[3 * i] - ox, s.pos[3 * i + 1] - oy, s.pos[3 * i + 2] - oz, col.r * 0.85, col.g * 0.85, col.b * 0.85);
+        trail.commit(count + 1);
       }
-      for (const [id, line] of trailLines.current) {
+      for (const [id, trail] of trailLines.current) {
         if (!seen.has(id) && show.trails) {
-          group.remove(line); line.geometry.dispose(); (line.material as THREE.Material).dispose();
+          group.remove(trail.mesh); trail.dispose();
           trailLines.current.delete(id);
         }
       }
@@ -259,7 +250,7 @@ export function Scene() {
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[new Float32Array([-1, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1]), 3]} />
           </bufferGeometry>
-          <lineBasicMaterial color="#939bab" transparent opacity={0.8} depthTest={false} />
+          <lineBasicMaterial color="#939bab" transparent opacity={0.8} />
         </lineSegments>
       </group>
     </>

@@ -34,7 +34,7 @@ export const escapeVelocity: ExperimentDef = {
       ],
       G: 1, softening: 0, dt: 0.002, timeScale: 3.5, integrator: 'verlet', collisions: false,
       trail: { interval: 0.04, length: 1500 },
-      extent: 7.5,
+      extent: 4.4,
       units: { length: '', time: '', mass: '' },
       probes: [1, 2, 3, 4].map((i) => ({
         label: ['Yours', '0.80', '1.00', '1.20'][i - 1],

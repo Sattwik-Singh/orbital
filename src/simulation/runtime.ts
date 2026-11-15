@@ -216,6 +216,7 @@ export class SimulationRuntime {
   setIntegrator(name: IntegratorName): void {
     if (name === this.integrator.name) return;
     this.integrator = createIntegrator(name);
+    this.note(`Switched to ${this.integrator.label}`);
     computeAccelerations(this.state); // Verlet needs a(x_n) to start
     if (this.shadow) {
       this.shadowIntegrator = createIntegrator(name);
@@ -224,6 +225,7 @@ export class SimulationRuntime {
   }
 
   setDt(dt: number): void {
+    if (dt !== this.dt) this.note(`Timestep changed to ${dt.toExponential(2)}`);
     this.dt = dt;
     this.trailEvery = Math.max(1, Math.round(this.scenario.trail.interval / dt));
   }
@@ -233,6 +235,15 @@ export class SimulationRuntime {
     computeAccelerations(this.state);
     if (this.shadow) { this.shadow.softening = eps; computeAccelerations(this.shadow); }
     this.afterEdit(`softening set to ${eps}`);
+  }
+
+  /**
+   * Log a change of numerical method made mid-run. The conserved "shadow"
+   * energy depends on the integrator and on Δt, so the energy-error curve
+   * legitimately shifts at such a change; the marker explains the jump.
+   */
+  private note(label: string): void {
+    if (this.steps > 0) this.events.push({ t: this.state.t, step: this.steps, kind: 'info', label });
   }
 
   /** Fresh accelerations for display (RK4 leaves state.acc stale). */
