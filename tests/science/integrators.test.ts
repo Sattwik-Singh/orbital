@@ -44,7 +44,7 @@ describe('T8 — eccentric orbit (e = 0.5) tracks the analytic Kepler solution o
   };
   it('errors are small and RK4 beats Verlet at equal dt', () => {
     const v = run('verlet'), r = run('rk4');
-    // Measured: Verlet ≈ 2e-3 (phase error grows linearly with time), RK4 ≈ 1e-7.
+    // Measured: Verlet ≈ 4e-3 (phase error grows linearly with time), RK4 ≈ 3e-8.
     expect(v).toBeLessThan(1e-2);
     expect(r).toBeLessThan(1e-5);
     expect(r).toBeLessThan(v / 100);

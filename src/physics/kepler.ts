@@ -96,7 +96,8 @@ export function stateToElements(r: Vec3, v: Vec3, mu: number): OrbitalElements {
   const ev: Vec3 = [vxh[0] / mu - r[0] / rn, vxh[1] / mu - r[1] / rn, vxh[2] / mu - r[2] / rn];
   const e = len(ev);
   const a = 1 / (2 / rn - dot(v, v) / mu);
-  const i = Math.acos(Math.max(-1, Math.min(1, h[2] / hn)));
+  // atan2 form: well-conditioned near i = 0, where acos loses half its digits.
+  const i = Math.atan2(Math.hypot(h[0], h[1]), h[2]);
   const hHat: Vec3 = [h[0] / hn, h[1] / hn, h[2] / hn];
 
   let nHat: Vec3 = [-h[1], h[0], 0];

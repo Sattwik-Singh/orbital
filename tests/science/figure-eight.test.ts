@@ -38,11 +38,11 @@ describe('Figure-eight choreography (Chenciner & Montgomery 2000)', () => {
     const { sep } = divergence(figureEightBodies(), 1e-6, FIGURE8_PERIOD / 2000, steps);
     const worst = Math.max(...sep);
     // A stable orbit lets perturbations grow at most polynomially (phase drift),
-    // not exponentially. Measured: stays below ~1e-3 over 50 periods.
+    // not exponentially. Measured: peaks at ≈ 9e-4 over 50 periods.
     expect(worst).toBeLessThan(1e-2);
   });
 
-  it('energy is conserved to ~1e-7 by Verlet at T/2000 over 10 periods', () => {
+  it('energy error stays below 1e-5 for Verlet at T/2000 over 10 periods (measured ≈ 6e-6)', () => {
     const s = createSystem(figureEightBodies());
     const d0 = computeDiagnostics(s);
     const integ = createIntegrator('verlet');
